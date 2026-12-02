@@ -193,6 +193,36 @@
     return item;
   }
 
+  // Hits grouped by article (or section, or numbered paragraph): one row per provision that matches.
+  function articleUnits() {
+    const units = [];
+    for (const doc of result.docs) {
+      const groups = new Map();
+      for (const p of doc.passages) {
+        const label = p.section || "Unnumbered passages";
+        if (!groups.has(label)) groups.set(label, {doc, label, passages: [], hits: 0});
+        const unit = groups.get(label);
+        unit.passages.push(p);
+        unit.hits += p.hits.length;
+      }
+      units.push(...groups.values());
+    }
+    return units.sort((a, b) => b.hits - a.hits || (b.doc.year || "").localeCompare(a.doc.year || ""));
+  }
+
+  function articleCard(unit) {
+    const item = document.createElement("li");
+    item.className = "search-doc search-article";
+    const doc = unit.doc;
+    const passages = unit.passages.map(p => `<li><a class="hit-link" href="${esc(passageLink(doc, p))}"><span class="hit-text">${snippet(p)}</span></a></li>`);
+    item.innerHTML = `<header><p class="hit-section">${esc(unit.label)}</p>`
+      + `<h3><a href="${esc(passageLink(doc, unit.passages[0]))}">${esc(doc.title)}</a></h3>`
+      + `<p class="search-count"><strong>${unit.hits}</strong> ${unit.hits === 1 ? "hit" : "hits"} · ${esc([doc.year, doc.kind].filter(Boolean).join(" · "))}</p></header>`
+      + `<ol class="hit-list">${passages.slice(0, 2).join("")}</ol>`
+      + (passages.length > 2 ? `<details class="hit-more"><summary>${passages.length - 2} more in this provision</summary><ol class="hit-list">${passages.slice(2).join("")}</ol></details>` : "");
+    return item;
+  }
+
   function concordance() {
     const lines = [];
     for (const doc of result.docs) for (const p of doc.passages) for (const [a, b] of p.hits) {
@@ -212,7 +242,7 @@
       : `No passages match <strong>${esc(result.query)}</strong>. Try a shorter word, a prefix with *, or another language.`;
     summary.hidden = !occurrences;
     drawYears();
-    list.hidden = view !== "documents";
+    list.hidden = view === "kwic";
     kwic.hidden = view !== "kwic";
     $("kwic-sort-label").hidden = view !== "kwic";
     list.replaceChildren(); kwic.replaceChildren();
@@ -228,6 +258,13 @@
       shown += next.length;
       more.hidden = shown >= result.docs.length;
       more.textContent = `Show more texts (${result.docs.length - shown} left)`;
+    } else if (view === "articles") {
+      const units = result.articles || (result.articles = articleUnits());
+      const next = units.slice(shown, shown + PAGE);
+      list.append(...next.map(articleCard));
+      shown += next.length;
+      more.hidden = shown >= units.length;
+      more.textContent = `Show more articles (${units.length - shown} left)`;
     } else {
       const lines = result.lines || (result.lines = concordance());
       const next = lines.slice(shown, shown + KWIC_PAGE);
@@ -342,7 +379,7 @@
     toInput.value = params.get("to") || "";
     whole.checked = params.get("whole") !== "0";
     matchCase.checked = params.get("case") === "1";
-    setView(params.get("view") === "kwic" ? "kwic" : "documents", false);
+    setView(["kwic", "articles"].includes(params.get("view")) ? params.get("view") : "documents", false);
     return params.get("type") || "";
   }
   function setView(next, redraw = true) {

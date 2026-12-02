@@ -136,3 +136,32 @@
 .machine-summary{margin:.9rem 0 .3rem;padding:.8rem 1rem;border:1px dashed var(--line-strong);border-radius:.45rem;background:var(--tint)}
 .machine-summary p{margin:.3rem 0}
 .machine-summary .eyebrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+/* ── side layout: title, search and filters stay put while the results scroll ── */
+.catalogue-page{grid-template-columns:19.5rem minmax(0,1fr);gap:1.6rem;align-items:start}
+.catalog-side{grid-column:1;position:sticky;top:calc(var(--bar) + 1rem);max-height:calc(100vh - var(--bar) - var(--foot) - 2rem);
+  overflow:auto;overscroll-behavior:contain;display:grid;gap:.9rem;padding-right:.35rem;scrollbar-width:thin}
+.catalog-side .catalog-hero{display:block;padding:1.1rem 1.1rem 1rem;border-radius:.5rem;border:1px solid var(--line)}
+.catalog-side .catalog-hero h1{font-size:1.55rem;line-height:1.08;letter-spacing:-.03em;margin:0 0 .45rem;max-width:none}
+.catalog-side .catalog-hero p{font-size:.84rem;margin:0 0 .8rem}
+.catalog-side .catalog-hero dl{display:flex;gap:.9rem}
+.catalog-side .catalog-hero dl div{border-left:1px solid var(--line-strong);padding-left:.6rem}
+.catalog-side .catalog-hero dd{font-size:1.35rem}
+.catalog-side .catalog-hero dt{font-size:.7rem}
+.catalog-side .catalog-filters{display:grid;gap:.9rem}
+.catalog-side .catalog-query input{padding:.6rem .75rem;font-size:.95rem}
+.catalog-side .filter-panel{grid-column:auto}
+.catalog-side .tool-strip{grid-template-columns:1fr 1fr;gap:.45rem;margin:0}
+.catalog-side .tool-card{padding:.55rem .65rem}
+.catalog-side .tool-card strong{font-size:.85rem}
+.catalog-side .tool-card span{font-size:.72rem}
+.side-links{font-size:.78rem;color:var(--muted);margin:0 0 .3rem}
+.side-links a{color:var(--green)}
+.catalog-results{grid-column:2}
+.catalog-toolbar{position:sticky;top:var(--bar);z-index:5;background:var(--paper);padding:.7rem 0 .6rem;margin-top:-.7rem}
+@media (max-width:980px){.catalogue-page{grid-template-columns:16.5rem minmax(0,1fr);gap:1.1rem}}
+@media (max-width:700px){
+  .catalogue-page{grid-template-columns:minmax(0,1fr)}
+  .catalog-side{position:static;max-height:none;overflow:visible;padding:0}
+  .catalog-results{grid-column:1}
+}

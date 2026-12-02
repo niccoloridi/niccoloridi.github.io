@@ -274,9 +274,113 @@ function pairLink(result) {
   return "?" + new URLSearchParams(common);
 }
 
+// Whole agreements: line up every article (or, without articles, every paragraph) of the first text with its closest
+// counterpart in the second, one-to-one, and mark the wording changes pair by pair.
+const ALIGN_MIN = 0.08, ALIGN_PAGE = 12;
+let aligned = null;
+
+function dot(a, b) {
+  let total = 0;
+  for (let i = 0; i < a.features.length; i += 2) total += a.features[i + 1] * (b.weights.get(a.features[i]) || 0);
+  return Math.min(1, total / 1e6);
+}
+
+async function alignTexts(result, current) {
+  const index = await provisionIndex(result.language);
+  if (!index || current !== workspaceRevision) return null;
+  for (const level of ["article", "paragraph"]) {
+    const pick = id => (index[level] || []).filter(unit => unit.id === id && unit.hasText && unit.part === 0);
+    const left = pick(result.left), right = pick(result.right);
+    if (level === "article" && (left.length < 2 || right.length < 2)) continue;
+    if (!left.length || !right.length || left.length * right.length > 400000) return null;
+    for (const unit of right) {
+      unit.weights = new Map();
+      for (let i = 0; i < unit.features.length; i += 2) unit.weights.set(unit.features[i], unit.features[i + 1]);
+    }
+    const scored = [];
+    left.forEach((a, i) => right.forEach((b, j) => { const score = dot(a, b); if (score >= ALIGN_MIN) scored.push([score, i, j]); }));
+    scored.sort((x, y) => y[0] - x[0]);
+    const partner = new Map(), taken = new Set();
+    for (const [score, i, j] of scored) {
+      if (partner.has(i) || taken.has(j)) continue;
+      partner.set(i, [j, score]);
+      taken.add(j);
+    }
+    const rows = left.map((a, i) => partner.has(i) ? {a, b:right[partner.get(i)[0]], score:partner.get(i)[1]} : {a, b:null, score:0});
+    const unmatched = right.filter((_, j) => !taken.has(j)).map(b => ({a:null, b, score:0}));
+    return {level, rows:[...rows, ...unmatched], matched:partner.size, left:left.length, right:right.length};
+  }
+  return null;
+}
+
+function alignedSide(unit, blocks, marks, into) {
+  const cell = element("div", "", into);
+  cell.className = "aligned-cell" + (unit ? "" : " aligned-empty");
+  if (!unit) { element("p", "No counterpart", cell).className = "muted"; return; }
+  const head = element("p", "", cell);
+  head.className = "aligned-locator";
+  link(unit.title || "Provision", unit.path, head);
+  if (blocks) renderBlocks(element("div", "", cell), blocks, fields.diff.checked ? marks : null);
+  else element("p", "Loading…", cell).className = "muted";
+}
+
+async function drawAlignedRows(count) {
+  const list = fields.panes.querySelector(".aligned-list");
+  const more = fields.panes.querySelector(".aligned-more");
+  const state = aligned;
+  const batch = state.alignment.rows.slice(state.shown, state.shown + count);
+  state.shown += batch.length;
+  more.hidden = state.shown >= state.alignment.rows.length;
+  more.textContent = `Show more (${state.alignment.rows.length - state.shown} left)`;
+  for (const row of batch) {
+    const item = element("li", "", list);
+    item.className = "aligned-row";
+    const score = element("p", row.a && row.b ? `${Math.round(100 * row.score)}%` : row.a ? "first only" : "second only", item);
+    score.className = "aligned-score";
+    const [blocksA, blocksB] = await Promise.all([row.a && readUnit(row.a), row.b && readUnit(row.b)].map(p => p ? p.catch(() => null) : null));
+    if (state !== aligned) return;
+    const marks = blocksA && blocksB ? wordingDiff.blocks(blocksA, blocksB) : [null, null];
+    alignedSide(row.a, blocksA, marks[0], item);
+    alignedSide(row.b, blocksB, marks[1], item);
+  }
+}
+
+async function openAligned(result, current) {
+  const alignment = await alignTexts(result, current);
+  if (current !== workspaceRevision) return true;
+  if (!alignment) return false;
+  aligned = {alignment, shown:0};
+  const noun = alignment.level === "article" ? "provisions" : "paragraphs";
+  fields.comparison.textContent = `Full texts, ${alignment.level === "article" ? "article by article" : "paragraph by paragraph"}`;
+  fields.panes.replaceChildren();
+  fields.panes.className = "comparison-aligned";
+  const head = element("div", "", fields.panes);
+  head.className = "aligned-head";
+  for (const [i, id] of [result.left, result.right].entries()) {
+    const side = element("div", "", head);
+    element("p", i ? "Second text" : "First text", side).className = "comparison-side-label";
+    link(records[id].title, `records/${id}.html`, element("h3", "", side));
+    element("p", `${(i ? alignment.right : alignment.left).toLocaleString()} ${noun}`, side).className = "comparison-locator";
+  }
+  element("p", `${alignment.matched} of ${alignment.left} ${noun} in the first text have a counterpart in the second (closest wording, one to one). ` +
+    "Unmatched provisions are listed at the end.", fields.panes).className = "aligned-summary meta";
+  element("ol", "", fields.panes).className = "aligned-list";
+  const more = element("button", "Show more", fields.panes);
+  more.type = "button";
+  more.className = "aligned-more";
+  more.dataset.autoload = "";
+  more.addEventListener("click", () => { void drawAlignedRows(ALIGN_PAGE); });
+  fields.diff.disabled = false;
+  fields.key.hidden = !fields.diff.checked;
+  await drawAlignedRows(ALIGN_PAGE);
+  return true;
+}
+
 async function openComparison(index, focus = false) {
   const result = results[index];
   if (!result) return;
+  aligned = null;
+  fields.panes.className = "comparison-panes";
   const current = ++workspaceRevision;
   selected = index;
   for (const button of fields.list.querySelectorAll("button[data-match]")) {
@@ -297,6 +401,8 @@ async function openComparison(index, focus = false) {
     fields.workspace.scrollIntoView({block:"start"});
     fields.comparison.focus({preventScroll:true});
   }
+  if (!result.a && result.evidence.every(hit => hit.reader) && await openAligned(result, current)) return;
+  if (current !== workspaceRevision) return;
   const sides = await Promise.all(opened.units.map(async unit => {
     try {
       const blocks = await readUnit(unit);
@@ -384,7 +490,14 @@ for (const name of ["mode", "language", "agreement", "target", "part"]) {
   });
 }
 fields.more.addEventListener("click", () => { visible += pageSize; render(); });
-fields.diff.addEventListener("change", () => drawPanes(true));
+fields.diff.addEventListener("change", () => {
+  if (!aligned) return drawPanes(true);
+  const shown = aligned.shown;
+  aligned.shown = 0;
+  fields.panes.querySelector(".aligned-list").replaceChildren();
+  fields.key.hidden = !fields.diff.checked;
+  void drawAlignedRows(shown);
+});
 
 function useExample(example) {
   for (const name of ["agreement", "target", "unit", "other", "party", "type", "from", "to"]) {
@@ -399,14 +512,17 @@ function useExample(example) {
 }
 
 for (const [mode, scope] of Object.entries(project.examples)) {
-  const button = element("button", mode === "article" ? "Article example" : "Paragraph example", fields.examples);
+  const button = element("button", mode === "article" ? "Two similar articles" : "Two similar paragraphs", fields.examples);
   button.type = "button";
   button.addEventListener("click", () => useExample(scope));
 }
 
 const initial = Object.fromEntries(new URLSearchParams(location.search));
-if (!Object.keys(initial).length && project.examples.article) {
-  useExample(project.examples.article);
+if (!Object.keys(initial).length) {
+  fields.mode.value = "document";
+  fields.texts.checked = true;
+  fields.scope.open = true;
+  void compareScope({});
 } else {
   for (const name of ["mode", "part", "party", "type", "from", "to", "cutoff"]) {
     if (initial[name]) fields[name].value = initial[name];
