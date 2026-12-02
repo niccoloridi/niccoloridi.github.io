@@ -5,8 +5,16 @@
   <link href="https://niccoloridi.com/" rel="alternate" type="text/html"/>
   <link href="https://niccoloridi.com/feed.xml" rel="self" type="application/atom+xml"/>
   <id>https://niccoloridi.com/</id>
-  <updated>2026-10-14T00:00:00Z</updated>
+  <updated>2026-12-01T00:00:00Z</updated>
   <author><name>Niccolò Ridi</name><uri>https://niccoloridi.com/</uri></author>
+  <entry>
+    <title>Mineral Agreements</title>
+    <link href="https://niccoloridi.com/mineral-agreements/" rel="alternate" type="text/html"/>
+    <id>https://niccoloridi.com/mineral-agreements/</id>
+    <published>2026-12-01T00:00:00Z</published>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>The Digital Library of International Mineral Agreements: 391 international instruments on minerals, mining and critical-mineral supply chains (1920&#8211;2026), each traced to its sources and legal evidence, with full-text search, provision comparison and the texts read beside their PDFs.</summary>
+  </entry>
   <entry>
     <title>The Invisible College, Mapped</title>
     <link href="https://niccoloridi.com/obituaries.html" rel="alternate" type="text/html"/>
