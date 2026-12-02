@@ -63,4 +63,24 @@
       dialog.open ? dialog.close() : dialog.showModal();
     }
   });
+
+  // Infinite scroll for result lists: a visible [data-autoload] button is pressed once it comes within reach of the
+  // viewport. The button stays as the keyboard fallback; the fixed footer keeps the site links in view meanwhile.
+  let pending = 0;
+  function autoload() {
+    pending = 0;
+    for (const button of document.querySelectorAll("[data-autoload]")) {
+      if (button.hidden || button.disabled || button.closest("[hidden]") || !button.offsetParent) continue;
+      if (button.getBoundingClientRect().top < innerHeight + 600) {
+        button.click();
+        schedule();
+        return;
+      }
+    }
+  }
+  function schedule() {
+    if (!pending) pending = setTimeout(autoload, 30);
+  }
+  addEventListener("scroll", schedule, {passive: true});
+  addEventListener("resize", schedule);
 })();

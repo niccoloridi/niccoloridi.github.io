@@ -88,8 +88,6 @@
 .row-sources { margin: .45rem 0; }
 .row-action { color: var(--green); font-size: .875rem; }
 .row-action.primary { font-weight: 700; }
-#catalog-pages { display: flex; align-items: center; justify-content: center; gap: .85rem; margin-top: 1.15rem; font-size: .86rem; }
-#catalog-pages[hidden] { display: none; }
 #catalog-empty { background: var(--sheet); padding: 1.4rem; border: 1px dashed var(--line); border-radius: .4rem; }
 .sources-page > section { margin: 2rem 0; }
 .source-method dl > div { border-top: 1px solid var(--line); padding: .65rem 0; }

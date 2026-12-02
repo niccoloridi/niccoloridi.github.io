@@ -84,7 +84,7 @@
       + (mix ? `<div class="chips" aria-label="Commitment strength">${mix}</div>` : "")
       + (related ? `<p class="meta">Often tagged with</p><div class="chips">${related}</div>` : "") + "</header>"
       + groupsHtml
-      + (ordered.length > limit ? `<button type="button" id="topic-more">Show ${ordered.length - limit} more agreements</button>` : "");
+      + (ordered.length > limit ? `<button type="button" id="topic-more" data-autoload>Show ${ordered.length - limit} more agreements</button>` : "");
     $("topic-more")?.addEventListener("click", () => { limit += 40; drawDetail(rows); });
   }
 

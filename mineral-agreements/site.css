@@ -4,6 +4,7 @@
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   --bar:3.4rem;
+  --foot:2.1rem;
   /* light (default) */
   --paper:#f7f5f0;--sheet:#fffdf9;--well:#efebe3;--tint:#f3efe7;--hover:#f2ede3;
   --ink:#1b1e1f;--muted:#5d605c;--line:#dcd6ca;--line-strong:#b9b1a2;
@@ -109,9 +110,25 @@ a.chip:hover{border-color:var(--accent);color:var(--accent)}
 body{--page:1480px;--gutter:clamp(1rem,4vw,3.5rem)}
 body:has(.reader-wrap){--page:1600px;--gutter:clamp(1rem,2.6vw,2.7rem)}
 body.page-network{--page:1420px;--gutter:clamp(1rem,5vw,4.5rem)}
-.site-foot{border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem calc(max(0px,(100% - var(--page)) / 2) + var(--gutter)) 2.2rem;color:var(--muted);font-size:.8rem;display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;justify-content:space-between}
-.site-foot a{color:inherit}
-.site-foot nav{display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+/* Fixed to the bottom of the viewport, so it stays reachable on pages that keep loading as you scroll. */
+body{padding-bottom:calc(var(--foot) + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(var(--foot) + .5rem)}
+.site-foot{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--foot) + env(safe-area-inset-bottom));
+  padding:0 calc(max(0px,(100% - var(--page)) / 2) + var(--gutter)) env(safe-area-inset-bottom);
+  display:flex;align-items:center;gap:1.4rem;justify-content:space-between;white-space:nowrap;
+  border-top:1px solid var(--line);color:var(--muted);font-size:.76rem;
+  background:color-mix(in srgb,var(--paper) 90%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.site-foot a{color:inherit;text-decoration:none}
+.site-foot a:hover{color:var(--ink);text-decoration:underline}
+.site-foot>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.site-foot nav{display:flex;gap:1rem;flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.site-foot nav::-webkit-scrollbar{display:none}
+@media(max-width:760px){.site-foot>span{display:none}.site-foot nav{width:100%;justify-content:space-between}}
+@media(max-width:420px){.site-foot nav{gap:.8rem;font-size:.72rem}.site-foot nav a:nth-child(n+4){display:none}}
+/* infinite-scroll sentinel */
+.scroll-more{display:flex;justify-content:center;padding:1rem 0;color:var(--muted);font-size:.85rem}
+.scroll-more[hidden]{display:none}
 
 /* shortcuts dialog */
 .shortcuts{border:1px solid var(--line);border-radius:.5rem;background:var(--sheet);color:var(--ink);padding:1.1rem 1.3rem;max-width:24rem;box-shadow:var(--shadow)}
@@ -120,7 +137,7 @@ body.page-network{--page:1420px;--gutter:clamp(1rem,5vw,4.5rem)}
 .shortcuts dl{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem;margin:0 0 1rem;font-size:.88rem}
 .shortcuts dt{text-align:right}.shortcuts dd{margin:0}
 
-@media print{.topbar,.site-foot,.facsimile{display:none!important}body{background:#fff;color:#000}}
+@media print{.topbar,.site-foot,.facsimile{display:none!important}body{background:#fff;color:#000;padding-bottom:0}}
 
 /* guard the bar against page-level element selectors (the network explorer styles bare header/input/button) */
 .topbar{max-width:none;margin:0}
