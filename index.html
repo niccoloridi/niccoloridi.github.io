@@ -287,11 +287,15 @@
             opacity: 0; transform: translateY(12px); transition: opacity 0.9s ease, transform 0.9s ease; }
         .intro-name.show { opacity: 1; transform: none; }
         .intro-name .l2 { color: transparent; -webkit-text-stroke: 1.4px var(--fg); }
-        .intro-skip { position: absolute; bottom: clamp(1.2rem, 4vh, 2.4rem); left: 50%; transform: translateX(-50%);
-            background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer;
-            font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase;
-            padding: 0.45rem 0.95rem; border-radius: 999px; transition: color 0.2s, border-color 0.2s, opacity 0.4s; }
-        .intro-skip:hover { color: var(--fg); border-color: var(--gold); }
+        /* skip: a solid pill in the page colour so it reads over the moving plate in both themes */
+        .intro-skip { position: absolute; z-index: 3; bottom: clamp(1.2rem, 4vh, 2.4rem); left: 50%; transform: translateX(-50%);
+            background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+            border: 1px solid var(--gold); color: var(--fg); cursor: pointer;
+            font-family: var(--mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+            padding: 0.6rem 1.25rem; border-radius: 999px; box-shadow: 0 2px 14px rgba(0,0,0,0.35);
+            transition: color 0.2s, background-color 0.2s, opacity 0.4s; }
+        .light-mode .intro-skip { box-shadow: 0 2px 14px rgba(60,45,20,0.18); }
+        .intro-skip:hover, .intro-skip:focus-visible { background: var(--gold); color: var(--bg); outline: none; }
         #intro.done .intro-skip { opacity: 0; }
         /* the mosaic: one pane over the four tiles, a grid of cells over the plates, then four strips that glide
            into the tiles */
@@ -609,10 +613,11 @@
                             <p class="welcome-copy">Welcome to my website. I am Senior Lecturer (Associate Professor) in Public International Law at The Dickson Poon School of Law, King&rsquo;s College London. Here you will mostly find research on <strong>public international law</strong>, computational methodologies, and random musings on applying data science to international law. You can also find information on my academic work, practice, and various data projects.</p>
                         </div>
                         <section class="site-changelog" aria-labelledby="changelog-title">
-                            <div class="changelog-head"><span class="path" id="changelog-title">what&rsquo;s new</span><span class="count">6 updates</span><a class="changelog-feed" href="feed.xml" type="application/atom+xml" title="Follow what&rsquo;s new (Atom feed)" aria-label="Follow what&rsquo;s new by feed"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3.5a9.5 9.5 0 0 1 9.5 9.5M3 7.5a5.5 5.5 0 0 1 5.5 5.5"/><circle cx="3.9" cy="12.1" r="1.15"/></svg></a></div>
+                            <div class="changelog-head"><span class="path" id="changelog-title">what&rsquo;s new</span><span class="count">7 updates</span><a class="changelog-feed" href="feed.xml" type="application/atom+xml" title="Follow what&rsquo;s new (Atom feed)" aria-label="Follow what&rsquo;s new by feed"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3.5a9.5 9.5 0 0 1 9.5 9.5M3 7.5a5.5 5.5 0 0 1 5.5 5.5"/><circle cx="3.9" cy="12.1" r="1.15"/></svg></a></div>
                             <div class="changelog-scroll">
                             <ul class="changelog-list">
                                 <li class="changelog-item"><time class="changelog-date" datetime="2026-12-01">1 Dec 2026</time><span class="changelog-tag">Library</span><span class="changelog-entry"><a href="mineral-agreements/">Mineral Agreements</a><span class="changelog-note">391 international instruments on minerals, mining and critical-mineral supply chains (1920&ndash;2026), each traced to its sources and legal evidence, with full-text search and the texts read beside their PDFs.</span></span></li>
+                                <li class="changelog-item"><time class="changelog-date" datetime="2026-11-19">19 Nov 2026</time><span class="changelog-tag">Essay</span><span class="changelog-entry"><a href="listening-machines.html">Listening Machines</a><span class="changelog-note">What it takes for software to hear a bass note: an interactive essay with sound, on the tracker inside Bestiary.</span></span></li>
                                 <li class="changelog-item"><time class="changelog-date" datetime="2026-11-11">11 Nov 2026</time><span class="changelog-tag">Edition</span><span class="changelog-entry"><a href="proces-verbaux/">Procès-verbaux 1920</a><span class="changelog-note">A bilingual digital edition of the minutes of the Advisory Committee of Jurists, which drafted the Statute of the Permanent Court of International Justice.</span></span></li>
                                 <li class="changelog-item"><time class="changelog-date" datetime="2026-10-14">14 Oct 2026</time><span class="changelog-tag">Essay</span><span class="changelog-entry"><a href="obituaries.html">The Invisible College, Mapped</a><span class="changelog-note">175 international lawyers and their ties, drawn from a century of obituaries in the British Yearbook.</span></span></li>
                                 <li class="changelog-item"><time class="changelog-date" datetime="2026-09-11">11 Sep 2026</time><span class="changelog-tag">Atlas</span><span class="changelog-entry"><a href="ilc-atlas/">ILC Atlas</a><span class="changelog-note">A documentary explorer for the work of the International Law Commission.</span></span></li>
@@ -1002,6 +1007,7 @@
                   + '<li><a href="cil-formation.html">Custom in the Making — CIL Formation Model</a></li>'
                   + '<li><a href="echr-py.html">echr-py — ECHR Case Law Toolkit</a></li>'
                   + '<li><a href="cjeu-py.html">cjeu-py — CJEU Case Law Toolkit</a></li>'
+                  + '<li><a href="listening-machines.html">Listening Machines — How Software Hears a Bass Note</a></li>'
                   + '<li><a href="mineral-agreements/">Mineral Agreements — Digital Library of International Mineral Agreements <span class="pub-note">Texts not yet proofread</span></a></li>'
                   + '<li><a href="proces-verbaux/">Procès-verbaux 1920 — Advisory Committee of Jurists, digital edition <span class="pub-note">Edition in progress</span></a></li>'
                   + '<li><a href="ilc-atlas/">ILC Atlas — International Law Commission Documentary Explorer <span class="pub-note">Alpha preview</span></a></li></ul>' },
