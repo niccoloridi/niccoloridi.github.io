@@ -23,7 +23,7 @@ def view_body(key):
 
 # the homepage switches between the long and the short bio; here both are shown, one after the other
 profile = re.sub(r'<span class="view-switch bio-switch".*?</span>', '', view_body('profile'), flags=re.S)
-profile = profile.replace('<div class="bio" data-bio="long">', '<h3>long bio</h3><div>').replace('<div class="bio" data-bio="short" hidden>', '<h3>short bio</h3><div>')
+profile = profile.replace('<div class="bio" data-bio="short">', '<h3>short bio</h3><div>').replace('<div class="bio" data-bio="long" hidden>', '<h3>long bio</h3><div>')
 data = view_body('data').replace('<span class="pub-note">Alpha preview</span>', '<span class="uc">under construction</span>')
 research = grab(r'<div id="research-src" hidden>(.*?)\n    </div>')
 changes = re.findall(r'<li class="changelog-item">(.*?)</li>', src, re.S)
