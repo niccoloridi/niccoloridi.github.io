@@ -21,6 +21,9 @@ def view_body(key):
     return ''.join(re.findall(r"'((?:[^'\\]|\\.)*)'", block + "'")).replace("\\'", "'")
 
 
+# the homepage switches between the long and the short bio; here both are shown, one after the other
+profile = re.sub(r'<span class="view-switch bio-switch".*?</span>', '', view_body('profile'), flags=re.S)
+profile = profile.replace('<div class="bio" data-bio="long">', '<h3>long bio</h3><div>').replace('<div class="bio" data-bio="short" hidden>', '<h3>short bio</h3><div>')
 data = view_body('data').replace('<span class="pub-note">Alpha preview</span>', '<span class="uc">under construction</span>')
 research = grab(r'<div id="research-src" hidden>(.*?)\n    </div>')
 changes = re.findall(r'<li class="changelog-item">(.*?)</li>', src, re.S)
@@ -42,7 +45,7 @@ FILTER = ('<form class="filt" onsubmit="return false"><label>show <select id="ft
 SCRIPT = open(os.path.join(HERE, 'shared.js'), encoding='utf-8').read()
 parts = {
     'WELCOME': grab(r'(<p class="welcome-copy">.*?</p>)'), 'GUEST': grab(r'(<p class="guestbook-invite">.*?</p>)'),
-    'PROFILE': view_body('profile'), 'PRACTICE': view_body('practice'), 'DATA': data,
+    'PROFILE': profile, 'PRACTICE': view_body('practice'), 'DATA': data,
     'RINTRO': re.search(r'<p>.*?</p>', research, re.S).group(0), 'FILTER': FILTER,
     'PUBS': '<ul class="pub-list">' + re.search(r'<ul class="pub-list">(.*?)</ul>', research, re.S).group(1) + '</ul>',
     'TALKS': '<ul class="talk-list">' + re.search(r'<ul class="talk-list">(.*?)</ul>', research, re.S).group(1) + '</ul>',
