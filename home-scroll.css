@@ -8,6 +8,9 @@
    from main (the plates' art) is unchanged. */
 
 @media (min-width: 881px) {
+    /* the scrollbar's room is kept from the first frame, so the page does not shift left when it starts to
+       scroll after the intro */
+    html.hn-scroll { scrollbar-gutter: stable; }
     html.hn-flow { overflow-y: auto; --hn-sec-gap: clamp(0.8rem, 2vh, 1.4rem); }
     html.hn-flow body { overflow: visible; }
     /* what's new still scrolls under the pointer, and hands the scroll on to the page at its ends */
