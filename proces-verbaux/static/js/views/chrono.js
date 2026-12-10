@@ -1,6 +1,6 @@
-import { enableCitations } from '../cite.js?v=97869ffb33';
-import { api } from '../api.js?v=97869ffb33';
-import { link, state } from '../state.js?v=97869ffb33';
+import { enableCitations } from '../cite.js?v=93189ceb6e';
+import { api } from '../api.js?v=93189ceb6e';
+import { link, state } from '../state.js?v=93189ceb6e';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -151,7 +151,11 @@ export async function chrono(meetings, id, segmentId) {
     }
     main.append(pager);
     if (segmentId) {
-      const target = document.getElementById(segmentId);
+
+
+      const wanted = (String(segmentId).match(/s\d{4}\.\d{2}/) || [segmentId])[0];
+      const absorber = meeting.segments.find(s => (s.merged_ids || []).includes(wanted));
+      const target = document.getElementById(wanted) || (absorber && document.getElementById(absorber.id));
       if (target?.classList.contains('segment')) {
         target.classList.add('highlight');
         target.scrollIntoView({ block: 'center' });

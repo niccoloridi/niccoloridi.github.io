@@ -1,5 +1,5 @@
-import { element } from './chrono.js?v=97869ffb33';
-import { link } from '../state.js?v=97869ffb33';
+import { element } from './chrono.js?v=93189ceb6e';
+import { link } from '../state.js?v=93189ceb6e';
 
 async function load(api) {
   if (typeof api.documents === 'function') return api.documents();
