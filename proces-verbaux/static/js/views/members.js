@@ -1,8 +1,8 @@
 
 
 
-import { element } from './chrono.js?v=93189ceb6e';
-import { link, state as sharedState } from '../state.js?v=93189ceb6e';
+import { element } from './chrono.js?v=d5c84edf28';
+import { link, state as sharedState } from '../state.js?v=d5c84edf28';
 
 const requests = new WeakMap();
 const labels = {
@@ -23,6 +23,10 @@ const labels = {
   member: ['membre', 'member'], adviser: ['conseiller', 'adviser'],
   secretariat: ['secrétariat', 'secretariat'], guest: ['invité', 'guest'],
   collective: ['Comité (impersonnel)', 'Committee (impersonal)'], chair: ['président', 'chair'],
+  bodyH: ['Le Comité en tant que corps', 'The Committee as a body'],
+  bodyNote: ['Décisions consignées au nom du Comité, sans orateur désigné. La présence ne s’applique pas.',
+    'Decisions recorded as the Committee’s, with no speaker named. Attendance does not apply.'],
+  na: ['présence : sans objet', 'attendance: not applicable'],
   subturn_candidate: ['Autre intervenant possible dans ce passage', 'Possible other speaker within this passage'],
   fr_en_disagree: ['Désaccord entre les indices FR et EN', 'FR and EN cues disagree'],
   absent_speaker: ['Intervenant absent selon la liste de présence', 'Speaker absent in the attendance record'],
@@ -109,11 +113,17 @@ function activityStrip(person, dl, ceiling) {
   section.append(strip);
   return section;
 }
+const isBody = person => person.role === 'collective' || person.id === 'collective';
+const attendance = (person, dl) => isBody(person)
+  ? `${tr('na', dl)} · ${person.turns} ${tr('turns', dl)}`
+  : `${person.meetings_present}/35 ${tr('present', dl)} · ${person.turns} ${tr('turns', dl)}`;
+
 function profile(person, dl, ceiling) {
   const card = element('article', undefined, 'member-profile');
   card.append(element('h2', person.name), element('p', metadata(person, dl)),
-    element('p', `${person.meetings_present}/35 ${tr('present', dl)} · ${person.turns} ${tr('turns', dl)}`),
-    presenceStrip(person, dl), activityStrip(person, dl, ceiling));
+    element('p', attendance(person, dl)),
+    ...(isBody(person) ? [element('p', tr('bodyNote', dl), 'member-note')] : [presenceStrip(person, dl)]),
+    activityStrip(person, dl, ceiling));
   const counts = dl === 'en' ? `EN ${person.words_en.toLocaleString()}`
     : dl === 'fr' ? `FR ${person.words_fr.toLocaleString()}`
       : `FR ${person.words_fr.toLocaleString()} · EN ${person.words_en.toLocaleString()}`;
@@ -154,16 +164,22 @@ export async function render(root, state, api) {
     if (requests.get(root) !== token) return;
     if (!ids.length) {
       root.replaceChildren(element('h2', tr('members', dl)));
-      const grid = element('div', undefined, 'member-cards');
-      for (const person of persons) {
-        const card = element('article', undefined, 'member-card');
+      const card = person => {
+        const item = element('article', undefined, 'member-card');
         const h = element('h3');
         h.append(anchor(person.name, `/who/${person.id}`));
-        card.append(h, element('p', metadata(person, dl)),
-          element('p', `${person.meetings_present}/35 ${tr('present', dl)} · ${person.turns} ${tr('turns', dl)}`));
-        grid.append(card);
-      }
+        item.append(h, element('p', metadata(person, dl)), element('p', attendance(person, dl)));
+        return item;
+      };
+      const grid = element('div', undefined, 'member-cards');
+      for (const person of persons.filter(p => !isBody(p))) grid.append(card(person));
       root.append(grid);
+      const bodies = persons.filter(isBody);
+      if (bodies.length) {
+        const body = element('div', undefined, 'member-cards member-bodies');
+        for (const person of bodies) body.append(card(person));
+        root.append(element('h3', tr('bodyH', dl), 'member-section'), element('p', tr('bodyNote', dl), 'member-note'), body);
+      }
       return;
     }
     const profiles = await Promise.all(ids.map(id => service.person(id)));

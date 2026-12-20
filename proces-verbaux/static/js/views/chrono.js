@@ -1,6 +1,6 @@
-import { enableCitations } from '../cite.js?v=93189ceb6e';
-import { api } from '../api.js?v=93189ceb6e';
-import { link, state } from '../state.js?v=93189ceb6e';
+import { enableCitations } from '../cite.js?v=d5c84edf28';
+import { api } from '../api.js?v=d5c84edf28';
+import { link, state } from '../state.js?v=d5c84edf28';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -60,8 +60,18 @@ function pageMarker(page, seen, host) {
 }
 function noteList(notes) {
   const list = element('ol', undefined, 'notes');
+
+
+  const rows = new Map();
+  let next = 1;
+  const rowOf = note => {
+    if (note.col === 'full') return next++;
+    if (!rows.has(note.n)) rows.set(note.n, next++);
+    return rows.get(note.n);
+  };
   for (const note of notes) {
     const item = element('li', undefined, note.col);
+    item.style.gridRow = String(rowOf(note));
     item.id = note.id;
     item.lang = note.col === 'full' ? 'fr' : note.col;
     const back = element('a', `${note.n}) ↩`, 'back');
@@ -76,6 +86,37 @@ function noteList(notes) {
   return list;
 }
 let request = 0;
+
+
+function markPageBreaks(column, segment, lang) {
+  const parts = segment.parts || [];
+  if (parts.length < 2) return;
+  const key = lang === 'full' ? 'full_text' : lang;
+  let from = 0;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const end = parts[i].end?.[key];
+    const next = segment.page_markers?.[i + 1];
+    if (!end || !next) continue;
+    const walker = document.createTreeWalker(column, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let text = '';
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) { nodes.push([node, text.length]); text += node.data; }
+
+    let needle = end, at = text.indexOf(needle, from);
+    if (at < 0 && needle.includes(' ')) { needle = needle.slice(0, needle.lastIndexOf(' ')); at = text.indexOf(needle, from); }
+    if (at < 0) continue;
+    const offset = at + needle.length;
+    const [node, start] = nodes.filter(([, s]) => s <= offset).pop();
+    const marker = element('button', next.printed == null ? `PDF ${next.pdf}` : `p. ${next.printed}`, 'page-break');
+    marker.type = 'button';
+    marker.dataset.pdf = next.pdf;
+    marker.title = `Page break in the printed volume: the paragraph continues on ${next.printed == null ? 'PDF ' + next.pdf : 'p. ' + next.printed}`;
+    const rest = node.splitText(offset - start);
+    rest.parentNode.insertBefore(marker, rest);
+    from = offset;
+  }
+}
+
 export async function chrono(meetings, id, segmentId) {
   const token = ++request;
   const main = document.querySelector('#reader');
@@ -113,6 +154,7 @@ export async function chrono(meetings, id, segmentId) {
         const row = element('article', undefined, `segment ${segment.row_type} kind-${segment.kind}`);
         row.id = segment.id;
         row.dataset.pdf = segment.pdf_from;
+        row.dataset.pdfs = (segment.parts || []).map(part => part.pdf).join(' ') || String(segment.pdf_from);
         row.dataset.bbox = JSON.stringify({ fr: segment.bbox_fr, en: segment.bbox_en, full: segment.bbox_full });
         row.tabIndex = -1;
         row.setAttribute('aria-label', `Segment ${segment.id}`);
@@ -121,6 +163,7 @@ export async function chrono(meetings, id, segmentId) {
           const column = element('div', undefined, `column ${lang}`);
           column.lang = lang === 'full' ? (segment.doc === 'index' && page.pdf >= 781 ? 'en' : 'fr') : lang;
           column.innerHTML = segment[`${lang}_html`];
+          markPageBreaks(column, segment, lang);
           row.append(column);
         }
 

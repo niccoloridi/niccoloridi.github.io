@@ -157,3 +157,23 @@ body.facs-open .segment.reading{box-shadow:inset 3px 0 0 color-mix(in srgb,var(-
 #cite-toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%);z-index:60;max-width:min(46rem,92vw);
   background:var(--panel);color:var(--fg);border:1px solid var(--gold);border-left:3px solid var(--gold);
   padding:.55rem .85rem;font:.74rem/1.4 var(--sans);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+
+body[data-dl=fr] .notes li,body[data-dl=en] .notes li{grid-row:auto!important}
+@media(max-width:520px){.notes li{grid-row:auto!important}}
+
+.controls{align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;border-radius:0;background:transparent;padding:.25rem .7rem}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.controls-sep{width:1px;height:1.2rem;background:var(--line);margin:0 .35rem}
+.toggle::before{content:"";display:inline-block;width:.55rem;height:.55rem;margin-right:.4rem;border:1px solid currentColor;
+  border-radius:50%;vertical-align:.05em}
+.toggle[aria-pressed=true]::before{background:currentColor}
+.icon-button{border-radius:50%;width:1.9rem;height:1.9rem;padding:0}
+
+.page-break{display:inline-block;margin:0 .25em;padding:0 .35em;border:1px dashed var(--line);border-radius:3px;
+  background:transparent;color:var(--muted);font:.62rem/1.5 var(--mono);vertical-align:.15em}
+.page-break:hover{color:var(--gold);border-color:var(--gold)}
+.member-note,.documents-note{color:var(--muted);font:.78rem var(--sans);margin:.3rem 0 .8rem}
+.member-section{margin-top:1.6rem}

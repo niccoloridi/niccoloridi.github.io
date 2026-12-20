@@ -1,5 +1,5 @@
-import { element } from './chrono.js?v=93189ceb6e';
-import { link } from '../state.js?v=93189ceb6e';
+import { element } from './chrono.js?v=d5c84edf28';
+import { link } from '../state.js?v=d5c84edf28';
 
 async function load(api) {
   if (typeof api.documents === 'function') return api.documents();
@@ -14,7 +14,7 @@ async function load(api) {
 }
 
 const kindLabels = {
-  speech: ['Discours', 'Speech'], intervention: ['Intervention', 'Intervention'],
+  speech: ['Discours (annexe)', 'Speech (annex)'], intervention: ['Intervention consignée', 'Intervention (in the minutes)'],
   draft: ['Projet', 'Draft'], proposal: ['Proposition', 'Proposal'], amendment: ['Amendement', 'Amendment'],
   memo: ['Mémoire / note', 'Memo'], letter: ['Lettre', 'Letter'], resolution: ['Résolution', 'Resolution'],
   agenda: ['Ordre du jour', 'Agenda'], report: ['Rapport', 'Report'], rules: ['Règles', 'Rules'],
@@ -56,9 +56,13 @@ export async function render(root, state, api) {
   const tabs = element('nav', undefined, 'documents-tabs');
   tabs.setAttribute('aria-label', say('Catégories de documents', 'Document categories'));
   const allTab = element('button', say('Tous les documents', 'All documents'));
-  const speechTab = element('button', say('Discours', 'Speeches'));
+  const speechTab = element('button', say('Discours et interventions', 'Speeches and interventions'));
   allTab.type = speechTab.type = 'button';
-  tabs.append(allTab, speechTab);
+  speechTab.title = say('Discours annexés aux procès-verbaux et interventions consignées en détail dans les séances',
+    'Speeches annexed to the minutes, and interventions recorded at length in the meetings');
+  const tabNote = element('p', say('« Discours et interventions » réunit les discours annexés et les interventions consignées en détail ; le filtre par type les distingue.',
+    '“Speeches and interventions” gathers the annexed speeches and the interventions recorded at length; the type filter tells them apart.'), 'documents-note');
+  tabs.append(allTab, speechTab, tabNote);
   const controls = element('div', undefined, 'documents-controls');
   const searchLabel = element('label', say('Filtrer le texte ', 'Filter text '));
   const search = element('input');

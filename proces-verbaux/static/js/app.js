@@ -1,13 +1,13 @@
-import { api } from './api.js?v=93189ceb6e';
-import './context.js?v=93189ceb6e';
-import { link, navigate, readState, state } from './state.js?v=93189ceb6e';
-import { cancelChrono, chrono, element, rail } from './views/chrono.js?v=93189ceb6e';
-import { render as topicsV1 } from './views/topics_v1.js?v=93189ceb6e';
-import { render as members } from './views/members.js?v=93189ceb6e';
-import { render as provisions } from './views/provisions.js?v=93189ceb6e';
-import { render as search } from './views/search.js?v=93189ceb6e';
-import { render as documents } from './views/documents.js?v=93189ceb6e';
-import { render as about } from './views/about.js?v=93189ceb6e';
+import { api } from './api.js?v=d5c84edf28';
+import './context.js?v=d5c84edf28';
+import { link, navigate, readState, state } from './state.js?v=d5c84edf28';
+import { cancelChrono, chrono, element, rail } from './views/chrono.js?v=d5c84edf28';
+import { render as topicsV1 } from './views/topics_v1.js?v=d5c84edf28';
+import { render as members } from './views/members.js?v=d5c84edf28';
+import { render as provisions } from './views/provisions.js?v=d5c84edf28';
+import { render as search } from './views/search.js?v=d5c84edf28';
+import { render as documents } from './views/documents.js?v=d5c84edf28';
+import { render as about } from './views/about.js?v=d5c84edf28';
 
 let meetings;
 let currentPath = '/m/1';
@@ -144,15 +144,20 @@ function currentRow() {
   }
   return null;
 }
-function rectsOf(row) {
+
+
+function rectsOf(row, pdf = facsPdf) {
   let b;
   try { b = JSON.parse(row.dataset.bbox || '{}'); } catch { return []; }
   const out = [];
   for (const key of ['fr', 'en', 'full']) {
-    let v = b[key];
+    const v = b[key];
     if (!Array.isArray(v) || !v.length) continue;
-    if (Array.isArray(v[0])) v = v[0];  // merged segment: first page's box
-    if (v.length === 4) out.push(v);
+    if (typeof v[0] === 'object' && !Array.isArray(v[0])) {
+      for (const part of v) if (part && Number(part.pdf) === Number(pdf) && part.bbox?.length === 4) out.push(part.bbox);
+    } else if (Array.isArray(v[0])) {
+      if (v[0].length === 4) out.push(v[0]);
+    } else if (v.length === 4) out.push(v);
   }
   return out;
 }
@@ -160,7 +165,7 @@ function drawCurrentBoxes() {
   if (panel.hidden) return;
   boxes.replaceChildren();
   const row = currentRow();
-  const rows = [...document.querySelectorAll(`#reader article.segment[data-pdf="${facsPdf}"]`)];
+  const rows = [...document.querySelectorAll(`#reader article.segment[data-pdfs~="${facsPdf}"]`)];
   const ns = 'http://www.w3.org/2000/svg';
   for (const r of rows) {
     for (const [x0, y0, x1, y1] of rectsOf(r)) {

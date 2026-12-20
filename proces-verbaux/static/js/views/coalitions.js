@@ -1,7 +1,7 @@
-import { element } from './chrono.js?v=93189ceb6e';
-import { navigate } from '../state.js?v=93189ceb6e';
+import { element } from './chrono.js?v=d5c84edf28';
+import { navigate } from '../state.js?v=d5c84edf28';
 import { getPositions, layerControl, localText, quoteCard, routeAnchor, say, selector,
-  stanceButton, table } from './debate.js?v=93189ceb6e';
+  stanceButton, table } from './debate.js?v=d5c84edf28';
 
 function dendrogram(host, data, names, state) {
   if (!data.dendrogram.length) return;

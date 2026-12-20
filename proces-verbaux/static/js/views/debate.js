@@ -1,6 +1,6 @@
-import { element } from './chrono.js?v=93189ceb6e';
-import { link, navigate } from '../state.js?v=93189ceb6e';
-import { contextLink } from '../context.js?v=93189ceb6e';
+import { element } from './chrono.js?v=d5c84edf28';
+import { link, navigate } from '../state.js?v=d5c84edf28';
+import { contextLink } from '../context.js?v=d5c84edf28';
 
 export const glyphs = { support: '●', oppose: '○', conditional: '◐', unclear: '◌', abstain: '−' };
 const stanceLabels = {

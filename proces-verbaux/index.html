@@ -11,15 +11,15 @@
 <meta property="og:url" content="https://niccoloridi.com/proces-verbaux/">
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="static/css/app.css?v=93189ceb6e">
-  <link rel="stylesheet" href="static/css/members.css?v=93189ceb6e">
-  <link rel="stylesheet" href="static/css/search.css?v=93189ceb6e">
-  <link rel="stylesheet" href="static/css/provisions.css?v=93189ceb6e">
-  <link rel="stylesheet" href="static/css/documents.css?v=93189ceb6e">
-  <link rel="stylesheet" href="static/css/topics.css?v=93189ceb6e">
+  <link rel="stylesheet" href="static/css/app.css?v=d5c84edf28">
+  <link rel="stylesheet" href="static/css/members.css?v=d5c84edf28">
+  <link rel="stylesheet" href="static/css/search.css?v=d5c84edf28">
+  <link rel="stylesheet" href="static/css/provisions.css?v=d5c84edf28">
+  <link rel="stylesheet" href="static/css/documents.css?v=d5c84edf28">
+  <link rel="stylesheet" href="static/css/topics.css?v=d5c84edf28">
   <script>window.PV_STATIC = {"data": "https://niccoloridi.com/proces-verbaux/data", "pages": "https://niccoloridi.com/proces-verbaux/pages", "pdf": "https://niccoloridi.com/proces-verbaux/pdf"};</script>
-<script src="static-shim.js?v=93189ceb6e"></script>
-  <script type="module" src="static/js/app.js?v=93189ceb6e"></script>
+<script src="static-shim.js?v=d5c84edf28"></script>
+  <script type="module" src="static/js/app.js?v=d5c84edf28"></script>
 </head>
 <body>
   <a class="skip" href="#reader" data-anchor="reader">Skip to reader</a>
@@ -35,12 +35,15 @@
       <a data-view="who" href="#/who">Members</a>
       <a data-view="about" href="#/about">About this edition</a>
     </nav>
-    <div class="controls" role="group" aria-label="Reading controls">
-      <button data-dl="fr" aria-pressed="false">FR</button>
-      <button data-dl="en" aria-pressed="false">EN</button>
-      <button data-dl="both" aria-pressed="true">FR+EN</button>
-      <button id="facs-toggle" aria-pressed="false" title="Show the printed page beside the text">Facsimile</button>
-      <button id="theme" aria-label="Toggle light and dark mode">◐</button>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language of the text (choose one)">
+        <button data-dl="fr" aria-pressed="false" title="French text only">FR</button>
+        <button data-dl="en" aria-pressed="false" title="English text only">EN</button>
+        <button data-dl="both" aria-pressed="true" title="French and English side by side">FR+EN</button>
+      </div>
+      <span class="controls-sep" aria-hidden="true"></span>
+      <button id="facs-toggle" class="toggle" aria-pressed="false" title="Show the printed page beside the text">Facsimile</button>
+      <button id="theme" class="icon-button" aria-label="Toggle light and dark mode" title="Light or dark mode">◐</button>
     </div>
   </header>
   <aside id="advisory" class="advisory" role="note" hidden>

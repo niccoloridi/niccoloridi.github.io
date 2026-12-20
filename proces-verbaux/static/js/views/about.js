@@ -1,5 +1,5 @@
 
-import { link } from '../state.js?v=93189ceb6e';
+import { link } from '../state.js?v=d5c84edf28';
 
 const MEMBERS = [
   ['adatci', 'Mineichirō Adatci', 'Japon', 'Japan'],
